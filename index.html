@@ -512,9 +512,8 @@ h3{font-size:15px;margin-bottom:10px;}
 <!-- ===================== SOCIO ===================== -->
 <div id="socio" class="hidden">
   <div class="socio-topbar">
-    <span style="position:relative;display:inline-flex;align-items:center;">
+    <span style="position:relative;display:inline-flex;align-items:center;" id="_logoWrap">
       <img src="logo.png" alt="AFYS" class="socio-logo">
-      ${new Date().getMonth()===11?'<span id="_gorrito" style="position:absolute;top:-10px;left:50%;transform:translateX(-10%);font-size:22px;line-height:1;pointer-events:none;user-select:none;" title="¡Felices Fiestas!">🎄</span>':''}
     </span>
     <div style="display:flex;gap:10px;align-items:center;">
       <div class="notif-wrap">
@@ -10576,6 +10575,20 @@ function socioCuenta(){
   }
 })();
 window.__appScriptReady = true;
+// Gorrito navideño: solo en diciembre, inyectado dinámicamente
+if(new Date().getMonth()===11){
+  document.addEventListener('DOMContentLoaded',function(){
+    const wrap=document.getElementById('_logoWrap');
+    if(wrap&&!document.getElementById('_gorrito')){
+      const g=document.createElement('span');
+      g.id='_gorrito';
+      g.title='¡Felices Fiestas!';
+      g.style.cssText='position:absolute;top:-10px;left:50%;transform:translateX(-10%);font-size:22px;line-height:1;pointer-events:none;user-select:none;';
+      g.textContent='🎄';
+      wrap.appendChild(g);
+    }
+  });
+}
 </script>
 </body>
 </html>
