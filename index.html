@@ -9702,18 +9702,26 @@ function socioInicio(){
     // contar clases de diciembre del historial de REGS
     const pct = Math.min(100, Math.round(clasesEstesMes/META_DIC*100));
     const falta = Math.max(0, META_DIC-clasesEstesMes);
-    return `<div style="margin-bottom:16px;border-radius:18px;padding:22px 20px;background:linear-gradient(135deg,#0f4c2a 0%,#1a6b3a 60%,#c0392b 100%);color:#fff;position:relative;overflow:hidden;">
-      <div style="font-size:22px;margin-bottom:8px;">🎄</div>
-      <div style="font-weight:800;font-size:17px;margin-bottom:4px;">Desafío Diciembre</div>
-      <div style="font-size:13px;color:rgba(255,255,255,.8);margin-bottom:16px;">¡Llegá a ${META_DIC} clases este mes!</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <span style="font-size:28px;font-weight:900;line-height:1;">${clasesEstesMes}<span style="font-size:16px;font-weight:600;opacity:.75;">/${META_DIC}</span></span>
-        <span style="font-size:13px;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;">${pct}%</span>
+    return `<div style="margin-bottom:16px;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(135deg,#111827 0%,#1f2937 60%,#111827 100%);">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#4ade80,#22c55e,#16a34a);"></div>
+      <div style="padding:14px 16px;position:relative;z-index:1;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:9.5px;font-weight:700;color:#6b7280;letter-spacing:.6px;text-transform:uppercase;">🏆 Desafío Diciembre</span>
+          <span style="font-size:16px;">⚡</span>
+        </div>
+        <div style="font-size:17px;font-weight:900;color:#f9fafb;margin-bottom:11px;">¡Llegá a ${META_DIC} clases este mes!</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:baseline;gap:3px;">
+            <span style="font-size:36px;font-weight:900;color:#f9fafb;line-height:1;">${clasesEstesMes}</span>
+            <span style="font-size:16px;font-weight:600;color:#374151;">/${META_DIC}</span>
+          </div>
+          <span style="background:#14532d;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:800;color:#4ade80;border:1px solid #166534;">${pct}%</span>
+        </div>
+        <div style="background:#1f2937;border-radius:20px;height:8px;overflow:hidden;margin-bottom:9px;border:1px solid #374151;">
+          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#4ade80,#22c55e);border-radius:20px;transition:width .6s cubic-bezier(.4,0,.2,1);"></div>
+        </div>
+        ${falta>0?`<div style="font-size:10.5px;color:#6b7280;">Te faltan <b style="color:#4ade80;">${falta} clase${falta!==1?'s':''}</b> para completar el desafío 🎉</div>`:`<div style="font-size:12px;font-weight:700;color:#4ade80;">¡Completaste el desafío! 🏆🎊</div>`}
       </div>
-      <div style="background:rgba(255,255,255,.25);border-radius:100px;height:10px;overflow:hidden;">
-        <div style="width:${pct}%;height:100%;background:#fff;border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);"></div>
-      </div>
-      ${falta>0?`<div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:10px;">Te faltan <b style="color:#fff;">${falta} clase${falta!==1?'s':''}</b> para completar el desafío 🎉</div>`:`<div style="font-size:13px;color:rgba(255,255,255,.9);margin-top:10px;font-weight:700;">¡Completaste el desafío! 🏆🎊</div>`}
     </div>`;
   })()}
   ${(()=>{
