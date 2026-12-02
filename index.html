@@ -9720,67 +9720,66 @@ function socioInicio(){
     if(new Date().getMonth()!==11) return '';
     // E3: Regalo de membresía — selectable, mensaje dinámico por pack
     const nombre = s.n ? s.n.split(' ')[0] : 'socio/a';
-    const waNum = '5493476634716';
-    const svgWa = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
-    return `<div style="margin-bottom:16px;border-radius:18px;overflow:hidden;border:2px solid #c0392b;">
-      <div style="background:linear-gradient(135deg,#c0392b,#e74c3c);padding:16px 18px 14px;color:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+    const svgWa = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
+    return `<div style="margin-bottom:16px;border-radius:18px;overflow:hidden;border:1.5px solid #fca5a5;background:var(--bg);">
+      <div style="background:linear-gradient(135deg,#b91c1c 0%,#dc2626 100%);padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <div>
-          <div style="font-weight:800;font-size:17px;margin-bottom:3px;">Regalá un mes de gym</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.85);">El regalo perfecto para esta Navidad — válido para enero 2026</div>
+          <div style="font-weight:800;font-size:17px;color:#fff;margin-bottom:2px;">Regalá un mes de gym</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.82);">El regalo perfecto — válido para enero 2026</div>
         </div>
         <div style="font-size:30px;line-height:1;flex-shrink:0;">🎁</div>
       </div>
-      <div style="background:var(--bg);padding:14px 16px;">
-        <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5;">
-          Regalá una membresía a alguien que todavía no viene al gym. <b style="color:var(--text);">Vos siempre ganás 20% off en tu próxima cuota.</b>
+      <div style="padding:14px 16px;">
+        <div style="font-size:12.5px;color:var(--text2);margin-bottom:13px;line-height:1.55;">
+          Regalá a alguien que todavía no viene al gym. <b style="color:var(--text);">Vos siempre ganás 20% off en tu próxima cuota.</b>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;" id="_giftOptions">
-          <div onclick="_selectGift(this,'1','5','¡Hola! Soy ${esc(nombre)}, socio/a de AFYS 💪 Quiero comprar 1 membresía de enero para regalarle a alguien nuevo en el gym 🎁 (con 5% de descuento en el precio de la cuota). ¿Cómo lo hacemos?')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg2);border:2px solid var(--border);cursor:pointer;transition:border-color .15s,background .15s;" data-gift="1">
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:13px;" id="_giftOptions">
+          <div onclick="_selectGift(this,'1','5','¡Hola! Soy ${esc(nombre)}, socio/a de AFYS 💪 Quiero comprar 1 membresía de enero para regalarle a alguien nuevo en el gym 🎁 (con 5% de descuento en el precio de la cuota). ¿Cómo lo hacemos?')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--border);cursor:pointer;transition:border-color .15s,background .15s;">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:18px;">🎁</span>
+              <span style="font-size:20px;line-height:1;">🎁</span>
               <div>
-                <div style="font-weight:700;font-size:14px;">1 persona</div>
-                <div style="font-size:11.5px;color:var(--text2);">Para 1 persona nueva en el gym</div>
+                <div style="font-weight:700;font-size:13.5px;color:var(--text);">1 persona</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:1px;">El regalo cuesta 5% menos</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span style="background:#fef3c7;color:#92400e;font-weight:800;font-size:13px;padding:4px 11px;border-radius:20px;">5% OFF</span>
-              <span class="_giftCheck" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;"></span>
+              <span style="background:#fef3c7;color:#92400e;font-weight:800;font-size:12px;padding:3px 10px;border-radius:20px;white-space:nowrap;">5% OFF</span>
+              <span class="_giftCheck" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;color:#fff;font-weight:900;"></span>
             </div>
           </div>
-          <div onclick="_selectGift(this,'2','10','¡Hola! Soy ${esc(nombre)}, socio/a de AFYS 💪 Quiero comprar 2 membresías de enero para regalar a personas nuevas en el gym 🎁🎁 (con 10% de descuento en cada cuota). ¿Cómo lo hacemos?')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg2);border:2px solid var(--border);cursor:pointer;transition:border-color .15s,background .15s;" data-gift="2">
+          <div onclick="_selectGift(this,'2','10','¡Hola! Soy ${esc(nombre)}, socio/a de AFYS 💪 Quiero comprar 2 membresías de enero para regalar a personas nuevas en el gym 🎁🎁 (con 10% de descuento en cada cuota). ¿Cómo lo hacemos?')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--border);cursor:pointer;transition:border-color .15s,background .15s;">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:18px;">🎁🎁</span>
+              <span style="font-size:20px;line-height:1;">🎁🎁</span>
               <div>
-                <div style="font-weight:700;font-size:14px;">2 personas</div>
-                <div style="font-size:11.5px;color:var(--text2);">Para 2 personas nuevas en el gym</div>
+                <div style="font-weight:700;font-size:13.5px;color:var(--text);">2 personas</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:1px;">Cada regalo cuesta 10% menos</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span style="background:#dcfce7;color:#166534;font-weight:800;font-size:13px;padding:4px 11px;border-radius:20px;">10% OFF</span>
-              <span class="_giftCheck" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;"></span>
+              <span style="background:#dcfce7;color:#166534;font-weight:800;font-size:12px;padding:3px 10px;border-radius:20px;white-space:nowrap;">10% OFF</span>
+              <span class="_giftCheck" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;color:#fff;font-weight:900;"></span>
             </div>
           </div>
-          <div onclick="_selectGift(this,'4','20','¡Hola! Soy ${esc(nombre)}, socio/a de AFYS 💪 Quiero el pack de 4 membresías de enero para regalar a personas nuevas 🎁🎁🎁🎁 (con 20% de descuento en cada cuota). ¿Cómo lo hacemos?')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg2);border:2px solid rgba(192,57,43,.3);cursor:pointer;transition:border-color .15s,background .15s;" data-gift="4">
+          <div onclick="_selectGift(this,'4','20','¡Hola! Soy ${esc(nombre)}, socio/a de AFYS 💪 Quiero el pack de 4 membresías de enero para regalar a personas nuevas 🎁🎁🎁🎁 (con 20% de descuento en cada cuota). ¿Cómo lo hacemos?')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--border);cursor:pointer;transition:border-color .15s,background .15s;">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:18px;">🎁🎁🎁🎁</span>
+              <span style="font-size:16px;line-height:1;">🎁🎁🎁🎁</span>
               <div>
-                <div style="font-weight:700;font-size:14px;">Pack x4</div>
-                <div style="font-size:11.5px;color:var(--text2);">Para 4 personas nuevas en el gym</div>
+                <div style="font-weight:700;font-size:13.5px;color:var(--text);">Pack x4</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:1px;">Cada regalo cuesta 20% menos</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span style="background:#fee2e2;color:#991b1b;font-weight:800;font-size:13px;padding:4px 11px;border-radius:20px;">20% OFF</span>
-              <span class="_giftCheck" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;"></span>
+              <span style="background:#fee2e2;color:#991b1b;font-weight:800;font-size:12px;padding:3px 10px;border-radius:20px;white-space:nowrap;">20% OFF</span>
+              <span class="_giftCheck" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;color:#fff;font-weight:900;"></span>
             </div>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--text2);margin-bottom:12px;padding:9px 11px;background:var(--bg2);border-radius:10px;line-height:1.6;">
-          📌 Solo para personas que actualmente no asisten al gym.<br>
-          📌 Tu 20% off se aplica en tu próxima cuota.<br>
-          📌 Membresía válida solo para enero.
+        <div style="font-size:11px;color:var(--text2);margin-bottom:13px;padding:9px 12px;background:var(--bg2);border-radius:10px;line-height:1.65;border:1px solid var(--border);">
+          📌 Solo para personas que actualmente no asisten<br>
+          📌 Tu 20% off siempre se aplica en tu próxima cuota<br>
+          📌 Membresía válida solo para enero
         </div>
-        <button id="_giftWaBtn" onclick="_sendGiftWa()" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;background:#25D366;color:#fff;font-weight:700;font-size:15px;padding:14px 0;border-radius:13px;border:none;cursor:pointer;opacity:.5;pointer-events:none;">
+        <button id="_giftWaBtn" onclick="_sendGiftWa()" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;background:#25D366;color:#fff;font-weight:700;font-size:14.5px;padding:14px 0;border-radius:13px;border:none;cursor:pointer;opacity:.45;pointer-events:none;transition:opacity .2s;">
           ${svgWa} Elegí un plan para continuar
         </button>
       </div>
@@ -10615,16 +10614,24 @@ function socioCuenta(){
   }
 })();
 window.__appScriptReady = true;
-// Gorrito navideño: solo en diciembre, inyectado dinámicamente
+// Gorrito navideño CSS — solo en diciembre
 if(new Date().getMonth()===11){
   document.addEventListener('DOMContentLoaded',function(){
     const wrap=document.getElementById('_logoWrap');
     if(wrap&&!document.getElementById('_gorrito')){
+      // Inyectar CSS del gorrito
+      const st=document.createElement('style');
+      st.textContent=`
+        #_gorrito{position:absolute;top:-16px;left:50%;transform:translateX(-30%);pointer-events:none;user-select:none;display:flex;flex-direction:column;align-items:center;width:22px;}
+        #_gorrito .h-body{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:14px solid #c0392b;position:relative;}
+        #_gorrito .h-star{position:absolute;top:-12px;left:-4px;font-size:8px;line-height:1;}
+        #_gorrito .h-brim{width:24px;height:5px;background:#fff;border-radius:3px;margin-top:-1px;border:1px solid #ddd;flex-shrink:0;}
+      `;
+      document.head.appendChild(st);
       const g=document.createElement('span');
       g.id='_gorrito';
       g.title='¡Felices Fiestas!';
-      g.style.cssText='position:absolute;top:-10px;left:50%;transform:translateX(-10%);font-size:22px;line-height:1;pointer-events:none;user-select:none;';
-      g.textContent='🎄';
+      g.innerHTML='<span class="h-body"><span class="h-star">⭐</span></span><span class="h-brim"></span>';
       wrap.appendChild(g);
     }
   });
