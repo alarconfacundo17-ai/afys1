@@ -9671,6 +9671,7 @@ function socioInicio(){
     </div>
   </div>
   <div class="pay-banner ${payClass}">${payTxt}</div>
+  ${s.rs.length?`<button class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;padding:22px 0;margin-bottom:14px;border-radius:14px;background:var(--primary-light);color:var(--primary);" onclick="socioPage='rutina';$all('.bn-item').forEach(x=>x.classList.remove('active'));$('[data-tab=rutina]').classList.add('active');renderSocio();"><i class="ti ti-barbell" style="font-size:30px;"></i>Rutina</button>`:''}
   ${(()=>{
     const yaEntroHoy = REGS.some(r=>r.sid===s.id && r.f && localDateISO(r.f)===todayISO());
     const regHoy = yaEntroHoy ? REGS.find(r=>r.sid===s.id && r.f && localDateISO(r.f)===todayISO()) : null;
@@ -9694,7 +9695,6 @@ function socioInicio(){
       </button>
     </div>`;
   })()}
-  ${s.rs.length?`<button class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;padding:22px 0;margin-bottom:14px;border-radius:14px;background:var(--primary-light);color:var(--primary);" onclick="socioPage='rutina';$all('.bn-item').forEach(x=>x.classList.remove('active'));$('[data-tab=rutina]').classList.add('active');renderSocio();"><i class="ti ti-barbell" style="font-size:30px;"></i>Rutina</button>`:''}
   ${(()=>{
     if(new Date().getMonth()!==11) return '';
     // B3: Desafío diciembre
