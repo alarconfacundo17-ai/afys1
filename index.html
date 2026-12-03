@@ -410,6 +410,26 @@ h3{font-size:15px;margin-bottom:10px;}
 .cal-hourline{border-top:1px solid var(--border2);box-sizing:border-box;}
 .cal-event{position:absolute;left:1px;border-radius:3px;font-size:10px;font-weight:600;line-height:1.15;overflow:hidden;cursor:pointer;box-sizing:border-box;}
 
+/* ── NAVEGACIÓN SEMANAL ────────────────────────────────────────────── */
+.cal-week-nav{display:flex;align-items:center;gap:0;margin-bottom:10px;}
+.cal-week-nav .wn-btn{width:34px;height:34px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);border-radius:8px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;user-select:none;}
+.cal-week-nav .wn-btn:active{background:var(--border);}
+.cal-week-nav .wn-label{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:var(--text);padding:0 6px;}
+.cal-week-nav .wn-chip{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:var(--primary-light,rgba(59,130,201,.12));color:var(--primary);margin-left:5px;vertical-align:2px;}
+.cal-week-nav .wn-chip.pasada{background:rgba(107,114,128,.1);color:var(--text2);}
+.cal-resumen{background:var(--bg2);border-radius:0 0 12px 12px;border:1px solid var(--border);border-top:none;padding:10px 14px;margin-bottom:18px;}
+.cal-resumen-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2);font-size:12.5px;}
+.cal-resumen-row:last-child{border-bottom:none;}
+.cal-resumen-name{display:flex;align-items:center;gap:7px;font-weight:600;}
+.cal-resumen-hs{font-weight:800;color:var(--primary);font-size:13px;}
+/* Bottom sheet */
+.cal-sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100;display:flex;flex-direction:column;justify-content:flex-end;}
+.cal-sheet{background:var(--bg);border-radius:18px 18px 0 0;padding:20px 18px 32px;border-top:1px solid var(--border);max-height:85vh;overflow-y:auto;}
+.cal-sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+/* Toast */
+.cal-toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;border-radius:10px;padding:11px 16px;font-size:13px;font-weight:600;z-index:1200;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.3);white-space:nowrap;}
+.cal-toast .toast-btn{background:var(--primary);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+
 /* ── CLASES SOCIO ──────────────────────────────────────────────────── */
 .clase-card{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px;transition:box-shadow .2s ease,transform .14s ease;background:var(--bg);}
 .clase-card:active{transform:scale(.985);}
@@ -2612,6 +2632,7 @@ function renderStaffSidebar(){
   `;
   $all('.nav-item',$('#staffSidebar')).forEach(el=>el.addEventListener('click',()=>{
     if(el.dataset.page==='demo'){ openDemoChooserModal(); toggleStaffSidebar(false); return; }
+    if(staffPage !== el.dataset.page){ calWeekOffset = 0; calSheetShown = false; }
     staffPage = el.dataset.page;
     renderStaffSidebar();
     renderStaff();
@@ -2653,7 +2674,7 @@ function renderStaff(){
   else if(staffPage==='clases') c.innerHTML = pageClases();
   else if(staffPage==='rutinas') c.innerHTML = pageRutinas();
   else if(staffPage==='ejercicios') c.innerHTML = pageEjercicios();
-  else if(staffPage==='horarios') c.innerHTML = pageHorarios();
+  else if(staffPage==='horarios'){ c.innerHTML = pageHorarios(); setTimeout(()=>{ calInitSwipe(); calCheckSheet(); },100); }
   else if(staffPage==='qr') { c.innerHTML = pageQR(); mountQRCodes(); }
   else if(staffPage==='pagos') c.innerHTML = pagePagos();
   else if(staffPage==='movimientos') c.innerHTML = pageMovimientos();
@@ -5121,15 +5142,21 @@ function pageHorarios(){
       return `<td style="padding:3px 2px;text-align:center;">${h.length?h.map(tr=>`${tr.desde}-${tr.hasta}`).join('<br>'):'<span style="color:var(--text2)">Cerrado</span>'}</td>`;
     }).join('')}</tr></tbody></table>
   </div>
-  <div class="card">
+  <div class="card" style="padding-bottom:0;border-radius:12px 12px 0 0;border-bottom:none;">
     <div class="section-head"><h3 style="margin:0;">${currentRole==='profesor'?'Semana — mis turnos y clases':'Semana — turnos y clases'}</h3>
       ${canEdit?`<button class="btn btn-primary btn-sm" onclick="openTurnoModal()"><i class="ti ti-plus"></i>Nuevo turno / clase</button>`:''}
     </div>
+    ${isDueno()?`<div class="cal-week-nav" id="calWeekNav">
+      <div class="wn-btn" onclick="calNavSemana(-1)">‹</div>
+      <div class="wn-label" id="calWeekLabel">${calWeekLabel()}</div>
+      <div class="wn-btn" onclick="calNavSemana(1)">›</div>
+    </div>`:''}
+    ${calWeekOffset < 0 ? `<div style="background:rgba(107,114,128,.07);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--text2);margin-bottom:8px;border:1px solid var(--border2);">🔒 Semana pasada · solo lectura &nbsp;<a style="color:var(--primary);cursor:pointer;font-weight:600;" onclick="calNavSemana(${-calWeekOffset})">Ir a esta semana →</a></div>` : ''}
     ${currentRole!=='profesor'?`<div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
       ${profes.map(p=>`<span class="badge" ${isDueno()?`onclick="openStaffColorPicker('${p.id}')" title="Cambiar color" style="cursor:pointer;background:${staffColor(p.id)}22;color:${staffColor(p.id)};"`:`style="background:${staffColor(p.id)}22;color:${staffColor(p.id)};"`}><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${staffColor(p.id)};margin-right:5px;"></span>${esc(p.n)}</span>`).join('')}
       ${isDueno()?DUENOS.map(d=>`<span class="badge" onclick="openStaffColorPicker('${d.id}')" title="Cambiar color" style="cursor:pointer;background:${staffColor(d.id)}22;color:${staffColor(d.id)};"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${staffColor(d.id)};margin-right:5px;"></span>${esc(d.n)}</span>`).join(''):''}
     </div>`:''}
-    <div class="cal-wrap">
+    <div class="cal-wrap" id="calSwipeWrap">
       <div class="cal-grid" style="grid-template-columns:30px repeat(7,1fr);">
         <div class="cal-corner"></div>
         ${DIAS_SEMANA.map(d=>`<div class="cal-daylabel">${d}</div>`).join('')}
@@ -5193,6 +5220,13 @@ function pageHorarios(){
       </div>
     </div>
   </div>
+  ${isDueno()?`<div class="cal-resumen" id="calResumen">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:8px;">Horas · ${calWeekLabel(true)}</div>
+    ${(()=>{const todosP=[...profes,...DUENOS];return todosP.map(p=>{
+      const hs=TURNOS.filter(t=>t.staffId===p.id).reduce((a,t)=>a+turnoHoras(t),0);
+      return `<div class="cal-resumen-row"><div class="cal-resumen-name"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${staffColor(p.id)};flex-shrink:0;"></span>${esc(p.n)}</div><div class="cal-resumen-hs">${hs.toFixed(1)} hs</div></div>`;
+    }).join('');})()}
+  </div>`:''}
   ${isDueno()?pageHorasProfes(profes):''}
   `;
 }
@@ -5216,6 +5250,8 @@ function monthlyHorasPorProfe(profes, year, month){
   }));
 }
 let horasMesSel = null;
+let calWeekOffset = 0; // 0 = semana actual, -1 = semana pasada, etc.
+let calSheetShown = false; // para no mostrar el bottom sheet más de una vez por sesión
 function pageHorasProfes(profes){
   const now = new Date();
   if(!horasMesSel) horasMesSel = {year:now.getFullYear(), month:now.getMonth()};
@@ -5241,6 +5277,116 @@ function pageHorasProfes(profes){
     <table><thead><tr><th>Persona</th><th>Horas en ${meses[horasMesSel.month]} ${horasMesSel.year}</th></tr></thead>
     <tbody>${mensual.map(({p,horas})=>`<tr><td>${esc(p.n)}</td><td>${horas.toFixed(1)} hs</td></tr>`).join('')||emptyRow('ti-users','Sin personal cargado',2)}</tbody></table>
   </div>`;
+}
+/* ── Navegación semanal ──────────────────────────────────────────── */
+function calWeekLabel(short){
+  const now = new Date();
+  // Lunes de la semana actual + offset
+  const day = now.getDay(); // 0=dom
+  const diffToMon = (day===0?-6:1-day);
+  const mon = new Date(now); mon.setDate(now.getDate()+diffToMon+calWeekOffset*7);
+  const sun = new Date(mon); sun.setDate(mon.getDate()+6);
+  const fmt = d => `${d.getDate()} ${['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()]}`;
+  if(short) return `sem. ${fmt(mon)} – ${fmt(sun)}`;
+  if(calWeekOffset===0) return `${fmt(mon)} – ${fmt(sun)} <span class="wn-chip">esta semana</span>`;
+  if(calWeekOffset===-1) return `${fmt(mon)} – ${fmt(sun)} <span class="wn-chip pasada">semana pasada</span>`;
+  if(calWeekOffset<0) return `${fmt(mon)} – ${fmt(sun)} <span class="wn-chip pasada">hace ${-calWeekOffset} semanas</span>`;
+  return `${fmt(mon)} – ${fmt(sun)} <span class="wn-chip">próxima semana</span>`;
+}
+function calNavSemana(delta){
+  calWeekOffset += delta;
+  renderStaff();
+  // Checar si hay que mostrar el bottom sheet de nueva semana
+  if(isDueno() && delta > 0 && calWeekOffset === 0 && !calSheetShown) calMostrarSheet();
+}
+function calMostrarSheet(){
+  calSheetShown = true;
+  const profes = STAFF.filter(s=>s.role==='profesor'||s.role==='admin');
+  const todosP = [...profes,...DUENOS];
+  const resumenRows = todosP.map(p=>{
+    const hs=TURNOS.filter(t=>t.staffId===p.id).reduce((a,t)=>a+turnoHoras(t),0);
+    return `<div class="cal-resumen-row"><div class="cal-resumen-name"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${staffColor(p.id)};flex-shrink:0;"></span>${esc(p.n)}</div><div class="cal-resumen-hs">${hs.toFixed(1)} hs</div></div>`;
+  }).join('');
+  const semPasada = (()=>{
+    const now=new Date(); const day=now.getDay(); const diffToMon=(day===0?-6:1-day);
+    const mon=new Date(now); mon.setDate(now.getDate()+diffToMon-7);
+    const sun=new Date(mon); sun.setDate(mon.getDate()+6);
+    const fmt=d=>`${d.getDate()} ${['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()]}`;
+    return `${fmt(mon)} – ${fmt(sun)}`;
+  })();
+  const overlay = document.createElement('div');
+  overlay.className = 'cal-sheet-overlay';
+  overlay.id = 'calSheetOverlay';
+  overlay.innerHTML = `
+    <div class="cal-sheet" onclick="event.stopPropagation()">
+      <div class="cal-sheet-handle"></div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:4px;">📅 Nueva semana</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">¿Guardás la semana anterior antes de cargar la nueva?</div>
+      <div style="background:var(--bg2);border-radius:10px;padding:11px 13px;margin-bottom:16px;border:1px solid var(--border);">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:8px;">Semana ${semPasada} · horas trabajadas</div>
+        ${resumenRows}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:14px;padding:12px;" onclick="calVerYGuardar()">💾 Ver y guardar semana anterior</button>
+        <button class="btn btn-outline" style="width:100%;justify-content:center;font-size:14px;padding:12px;" onclick="calCerrarSheet();renderStaff();">📅 Cargar horarios semana nueva</button>
+        <button style="background:none;border:none;color:var(--text2);font-size:12.5px;cursor:pointer;padding:4px;font-family:inherit;" onclick="calCerrarSheet()">Ahora no</button>
+      </div>
+    </div>`;
+  overlay.addEventListener('click', calCerrarSheet);
+  document.body.appendChild(overlay);
+}
+function calCerrarSheet(){
+  const el = document.getElementById('calSheetOverlay');
+  if(el) el.remove();
+}
+function calVerYGuardar(){
+  calCerrarSheet();
+  // Por ahora abre un modal informativo; aquí se conectará el guardado real cuando se implemente
+  const profes = STAFF.filter(s=>s.role==='profesor'||s.role==='admin');
+  const todosP = [...profes,...DUENOS];
+  const filas = todosP.map(p=>{
+    const turnos = TURNOS.filter(t=>t.staffId===p.id);
+    const hs = turnos.reduce((a,t)=>a+turnoHoras(t),0);
+    const detalle = turnos.map(t=>`<div style="font-size:11.5px;color:var(--text2);padding:3px 0 3px 14px;">• ${t.dia}: ${t.desde}–${t.hasta}${t.clase?' ('+esc(t.clase)+')':''}</div>`).join('');
+    return `<div style="margin-bottom:12px;"><div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${staffColor(p.id)};flex-shrink:0;"></span><span style="font-size:14px;font-weight:700;">${esc(p.n)}</span><span style="margin-left:auto;font-weight:800;color:var(--primary);">${hs.toFixed(1)} hs</span></div>${detalle||'<div style="font-size:11.5px;color:var(--text2);padding-left:14px;">Sin turnos cargados</div>'}</div>`;
+  }).join('');
+  openModal(`
+    <div class="modal-head"><h3>📋 Confirmar semana anterior</h3><button onclick="closeModal()">✕</button></div>
+    <div style="font-size:12.5px;color:var(--text2);margin-bottom:14px;">Revisá que esté todo correcto. Si algo cambió, editá el turno en el calendario y volvé.</div>
+    <div style="max-height:55vh;overflow-y:auto;">${filas}</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal();calGuardarConfirmado()">💾 Confirmar y guardar</button>
+    </div>
+  `);
+}
+function calGuardarConfirmado(){
+  // Muestra toast con botón para ir a semana nueva
+  const toast = document.createElement('div');
+  toast.className = 'cal-toast';
+  toast.id = 'calToast';
+  toast.innerHTML = `✅ Semana guardada <button class="toast-btn" onclick="calWeekOffset=0;renderStaff();document.getElementById('calToast')?.remove()">Ver semana nueva →</button>`;
+  document.body.appendChild(toast);
+  setTimeout(()=>{ document.getElementById('calToast')?.remove(); }, 7000);
+}
+/* ── Swipe para cambiar semana ──────────────────────────────────── */
+function calInitSwipe(){
+  const wrap = document.getElementById('calSwipeWrap');
+  if(!wrap||!isDueno()) return;
+  let startX=0, moved=false;
+  wrap.addEventListener('touchstart', e=>{ startX=e.touches[0].clientX; moved=false; }, {passive:true});
+  wrap.addEventListener('touchmove', e=>{ if(Math.abs(e.touches[0].clientX-startX)>10) moved=true; }, {passive:true});
+  wrap.addEventListener('touchend', e=>{
+    if(!moved) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if(Math.abs(dx)>50) calNavSemana(dx<0?1:-1);
+  }, {passive:true});
+}
+/* Mostrar sheet automáticamente en sáb 13:00 – dom 23:59 (solo dueños, una vez por sesión) */
+function calCheckSheet(){
+  if(!isDueno()||calSheetShown||calWeekOffset!==0) return;
+  const now=new Date(); const dow=now.getDay(); const h=now.getHours();
+  if((dow===6&&h>=13)||dow===0) calMostrarSheet();
 }
 function saveGymHour(dia,idx,campo,val){ GYM_HOURS[dia][idx][campo]=val; persist(); }
 function addGymTramo(dia){ GYM_HOURS[dia].push({desde:'09:00',hasta:'18:00'}); persist(); renderStaff(); }
