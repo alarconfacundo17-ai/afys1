@@ -3407,6 +3407,7 @@ function openSocioOpcionesModal(idx){
       ${hasPerm('cargarPagos')||isSuperOwner()?`<button class="btn btn-outline" style="${optSt}" onclick="closeModal();openPagoModal(${idx})"><i class="ti ti-cash" style="font-size:20px;color:var(--green);"></i>Registrar pago</button>`:''}
       ${hasPerm('cargarPagos')||isSuperOwner()?`<button class="btn btn-outline" style="${optSt}" onclick="closeModal();openPagoAnteriorModal(${idx})"><i class="ti ti-clock-dollar" style="font-size:20px;color:var(--text2);"></i>Registrar pago anterior</button>`:''}
       <button class="btn btn-outline" style="${optSt}" onclick="closeModal();openNotasModal(${idx})"><i class="ti ti-notes" style="font-size:20px;"></i>Notas</button>
+      ${(isSuperOwner()||canEdit)&&s.tel ? `<button class="btn btn-outline" style="${optSt}" onclick="closeModal();abrirWASocio(${idx})"><i class="ti ti-brand-whatsapp" style="font-size:20px;color:#25D366;"></i>Enviar WhatsApp</button>` : ''}
       ${canEdit?`<button class="btn btn-outline" style="${optSt}" onclick="openEditSocioModal(${idx})"><i class="ti ti-edit" style="font-size:20px;"></i>Editar ficha</button>`:''}
       ${isSuperOwner()?`<button class="btn btn-outline" style="${optSt}" onclick="openEditSocioModal(${idx})"><i class="ti ti-fingerprint" style="font-size:20px;color:${s.dniAccesoRapido?'var(--green)':'var(--text2)'};"></i>Acceso por DNI${s.dniAccesoRapido?' <span style=\'font-size:11px;color:var(--green);\'>● Activo</span>':''}</button>`:''}
       ${(canEdit||hasPerm('asignarRutinas')||currentRole==='profesor')?`<button class="btn btn-outline" style="${optSt}" onclick="openSocioRutinasModal(${idx})"><i class="ti ti-barbell" style="font-size:20px;"></i>Rutinas${s.rs&&s.rs.length?` (${s.rs.length})`:''}</button>`:''}
@@ -3419,6 +3420,14 @@ function openSocioOpcionesModal(idx){
       <button class="btn btn-outline" style="${optSt}" onclick="closeModal()">Cancelar</button>
     </div>
   `);
+}
+function abrirWASocio(idx){
+  const s = SOCIOS[idx];
+  if(!s||!s.tel) return;
+  const num = s.tel.replace(/\D/g,'');
+  const full = num.startsWith('54') ? num : '54' + (num.startsWith('0') ? num.slice(1) : num);
+  const msg = encodeURIComponent(`Hola ${s.n.split(' ')[0]}, te escribimos desde AFyS Gym. `);
+  window.open('https://wa.me/' + full + '?text=' + msg, '_blank', 'noopener');
 }
 function openBajaModal(idx){
   const s = SOCIOS[idx];
