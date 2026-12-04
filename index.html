@@ -2075,7 +2075,7 @@ function enterDemo(role, idOrIdx){
     $('#socio').classList.remove('hidden');
     socioPage='inicio'; renderSocio();
   } else if(role==='elite'){
-    currentEliteId = idOrIdx;
+    currentEliteId = idOrIdx; _fiestaPopupShown=false;
     const d = eliteById(idOrIdx);
     const txt = $('#demoBarTxt'); if(txt) txt.textContent = `Modo demo — viendo como deportista: ${d?esc(d.n):''}`;
     $('#staff').classList.add('hidden');
