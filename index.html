@@ -2068,7 +2068,7 @@ function enterDemo(role, idOrIdx){
   const bar = $('#demoBar');
   if(bar) bar.classList.remove('hidden');
   if(role==='socio'){
-    currentRole='socio'; currentSocioIdx=idOrIdx; _dniPopupShown=false;
+    currentRole='socio'; currentSocioIdx=idOrIdx; _dniPopupShown=false; _fiestaPopupShown=false;
     const txt = $('#demoBarTxt'); if(txt) txt.textContent = `Modo demo — viendo como socio: ${SOCIOS[idOrIdx].n}`;
     $('#staff').classList.add('hidden');
     $('#elite').classList.add('hidden');
@@ -10843,9 +10843,11 @@ function showFiestaPopupIfNeeded(){
   // Solo hasta el 18 de diciembre inclusive
   var hoy = new Date(); var deadline = new Date(hoy.getFullYear(), 11, 19);
   if(hoy >= deadline) return;
-  // No mostrar si ya confirmó (localStorage)
-  try { if(localStorage.getItem('afys_fiesta_confirmado')) return; } catch(e){}
-  // No mostrar más de una vez por sesión
+  // En modo demo: siempre mostrar (no leer ni escribir localStorage)
+  if(!demoMode){
+    try { if(localStorage.getItem('afys_fiesta_confirmado')) return; } catch(e){}
+  }
+  // No mostrar más de una vez por sesión (en demo se resetea al entrar)
   if(_fiestaPopupShown) return;
   // No mostrar si ya está en pantalla
   if(document.getElementById('_afys_fiesta_popup')) return;
@@ -10895,11 +10897,11 @@ function _showFiestaPopup(){
     +       '<div style="display:flex;align-items:center;gap:11px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(180,210,235,.7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg><span style="font-size:13px;font-weight:600;color:#b8cce0">Pizzas, sandwiches, papas y bebidas</span></div>'
     +       '<div style="display:flex;align-items:center;gap:11px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(180,210,235,.7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/><line x1="12" y1="7" x2="12" y2="17" stroke-dasharray="2 2"/></svg><span style="font-size:13px;font-weight:600;color:#b8cce0"><strong style="color:#ddeaf8">$30.000</strong> · todo incluido</span></div>'
     +     '</div>'
-    +     '<a id="_afys_wa" href="' + WA_URL + '" target="_blank" onclick="(function(){try{localStorage.setItem(\'afys_fiesta_confirmado\',\'1\')}catch(e){}var p=document.getElementById(\'_afys_fiesta_popup\');if(p){p.style.opacity=\'0\';p.style.transition=\'opacity .25s\';setTimeout(function(){p.remove()},260)}})()">'
+    +     '<a id="_afys_wa" href="' + WA_URL + '" target="_blank" onclick="(function(){if(!demoMode){try{localStorage.setItem(\'afys_fiesta_confirmado\',\'1\')}catch(e){}}var p=document.getElementById(\'_afys_fiesta_popup\');if(p){p.style.opacity=\'0\';p.style.transition=\'opacity .25s\';setTimeout(function(){p.remove()},260)}})()">'
     +       '<svg width="17" height="17" viewBox="0 0 24 24" fill="#1a2535"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.112.546 4.1 1.5 5.832L0 24l6.336-1.47A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.896 0-3.676-.508-5.21-1.394l-.374-.22-3.763.873.906-3.657-.243-.386A9.945 9.945 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>'
     +       'Confirmar asistencia'
     +     '</a>'
-    +     '<button id="_afys_ya" onclick="(function(){try{localStorage.setItem(\'afys_fiesta_confirmado\',\'1\')}catch(e){}var p=document.getElementById(\'_afys_fiesta_popup\');if(p){p.style.opacity=\'0\';p.style.transition=\'opacity .25s\';setTimeout(function(){p.remove()},260)}})()">'
+    +     '<button id="_afys_ya" onclick="(function(){if(!demoMode){try{localStorage.setItem(\'afys_fiesta_confirmado\',\'1\')}catch(e){}}var p=document.getElementById(\'_afys_fiesta_popup\');if(p){p.style.opacity=\'0\';p.style.transition=\'opacity .25s\';setTimeout(function(){p.remove()},260)}})()">'
     +       'Ya confirmé mi asistencia'
     +     '</button>'
     +   '</div>'
