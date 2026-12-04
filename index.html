@@ -10850,7 +10850,15 @@ function showFiestaPopupIfNeeded(){
   // No mostrar si ya está en pantalla
   if(document.getElementById('_afys_fiesta_popup')) return;
   _fiestaPopupShown = true;
-  setTimeout(_showFiestaPopup, 1200);
+  // Ceder ante popup de cumpleaños y de DNI: esperar más si alguno de ellos podría aparecer
+  var socioActual = SOCIOS[currentSocioIdx];
+  var tieneCumple = esCumpleHoy && esCumpleHoy(socioActual||{});
+  var tieneDni = socioActual && (socioActual.dni || (function(){ try{ return localStorage.getItem('afys_dni_set_'+(socioActual.email||socioActual.id||'')); }catch(e){ return false; } })());
+  // Si hay cumpleaños → no mostrar (el popup de cumpleaños ya ocupa la sesión)
+  if(tieneCumple) return;
+  // Si no tiene DNI → darle tiempo suficiente para que el popup de DNI aparezca primero (delay mayor)
+  var delay = (!tieneDni && !_dniPopupShown) ? 5500 : 1200;
+  setTimeout(_showFiestaPopup, delay);
 }
 function _showFiestaPopup(){
   if(document.getElementById('_afys_fiesta_popup')) return;
