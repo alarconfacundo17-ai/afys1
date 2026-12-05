@@ -730,6 +730,7 @@ const TURNO_COLORS = ['#534AB7','#059669','#D85A30','#378ADD','#BA7517','#8B45C6
 // turnos de trabajo de profesores/admins, y clases (spinning, yoga, etc.) en la semana
 let TURNOS = [];
 let turnoSeq = 1;
+let HISTORIAL_SEMANAS = []; // [{ lunes: 'YYYY-MM-DD', turnos: [...] }]
 
 let notifStaff = [];
 let notifSocio = {}; // by socio idx -> array
@@ -770,7 +771,7 @@ function fillObject(obj, data){ if(data===undefined||data===null) return; Object
 function snapshotState(){
   return {
     SOCIOS, RUTINAS, CLASES_HOY, PAGOS, REGS, SOCIOS_LOGIN, EJD, EJC, EJ_VIDEOS, EJ_IMAGES,
-    STAFF, DUENOS, CO_DUENOS, GYM_HOURS, TURNOS, turnoSeq, notifStaff, notifSocio, movimientosLog, entradasHoy, collapsedGroups, DUENO_EMAIL, PENDING_INVITES, RESERVAS, socioSeq, gymHoursOk, deletedSocioIds, deletedTurnoIds, deletedPagoKeys, deletedRutinaNames, deletedClaseIds,
+    STAFF, DUENOS, CO_DUENOS, GYM_HOURS, TURNOS, turnoSeq, notifStaff, notifSocio, movimientosLog, entradasHoy, collapsedGroups, DUENO_EMAIL, PENDING_INVITES, RESERVAS, socioSeq, gymHoursOk, deletedSocioIds, deletedTurnoIds, deletedPagoKeys, deletedRutinaNames, deletedClaseIds, HISTORIAL_SEMANAS,
     ELITE_DEPORTISTAS, eliteSeq, deletedEliteIds,
   };
 }
@@ -811,6 +812,7 @@ function applyState(s){
   if(Array.isArray(s.ELITE_DEPORTISTAS)) fillArray(ELITE_DEPORTISTAS, s.ELITE_DEPORTISTAS);
   if(typeof s.eliteSeq==='number') eliteSeq = s.eliteSeq;
   if(Array.isArray(s.deletedEliteIds)) deletedEliteIds = s.deletedEliteIds;
+  if(Array.isArray(s.HISTORIAL_SEMANAS)) HISTORIAL_SEMANAS = s.HISTORIAL_SEMANAS;
   // Filtrar pagos eliminados (los tombstones se cargan arriba)
   if(deletedPagoKeys.length){ const _delPK=new Set(deletedPagoKeys); PAGOS.splice(0,PAGOS.length,...PAGOS.filter(p=>{ const k=p.sid+'|'+p.f+'|'+p.m+'|'+p.mp; return !_delPK.has(k); })); }
   // migración: agregar afystotoras2@gmail.com como co-dueño si no está
@@ -1420,6 +1422,10 @@ async function mergeRemoteAntesDeGuardar(){
     if(typeof remote.socioSeq==='number' && remote.socioSeq > socioSeq) socioSeq = remote.socioSeq;
     if(typeof remote.eliteSeq==='number' && remote.eliteSeq > eliteSeq) eliteSeq = remote.eliteSeq;
     mergeEliteRemote(remote.ELITE_DEPORTISTAS, remote.deletedEliteIds);
+    if(Array.isArray(remote.HISTORIAL_SEMANAS)){
+      const lk = new Set(HISTORIAL_SEMANAS.map(h=>h.lunes));
+      remote.HISTORIAL_SEMANAS.forEach(h=>{ if(h.lunes && !lk.has(h.lunes)){ HISTORIAL_SEMANAS.push(h); lk.add(h.lunes); } });
+    }
 
     if(Array.isArray(remote.CLASES_HOY)){
       if(Array.isArray(remote.deletedClaseIds)){
@@ -5211,7 +5217,8 @@ function pageHorarios(){
           ${Array.from({length:totalH+1},(_,i)=>`<div class="cal-hour" style="height:${CAL_PXH}px;">${String(CAL_START+i).padStart(2,'0')}:00</div>`).join('')}
         </div>
         ${DIAS_SEMANA.map((d,di)=>{
-          const turnos = TURNOS.filter(t=>t.dia===d && (currentRole!=='profesor' || t.staffId===currentStaffId));
+          const _turnosBase = (()=>{ if(calWeekOffset<0){ const now2=new Date(); const dow2=now2.getDay(); const dtm=(dow2===0?-6:1-dow2); const lun=new Date(now2); lun.setDate(now2.getDate()+dtm+calWeekOffset*7); const lunISO=lun.toISOString().slice(0,10); const snap=HISTORIAL_SEMANAS.find(h=>h.lunes===lunISO); if(snap) return snap.turnos; } return TURNOS; })();
+          const turnos = _turnosBase.filter(t=>t.dia===d && (currentRole!=='profesor' || t.staffId===currentStaffId));
           return `<div class="cal-daycol" style="grid-row:2;grid-column:${di+2};height:${totalH*CAL_PXH}px;" ${canEdit?`onclick="if(event.target===this) openTurnoModal(null,'${d}')"`:''}>
             ${Array.from({length:totalH*2},(_,i)=>{
               const hStart = CAL_START*60+i*30, hEnd = hStart+30;
@@ -5409,7 +5416,20 @@ function calVerYGuardar(){
   `);
 }
 function calGuardarConfirmado(){
-  // Muestra toast con botón para ir a semana nueva
+  // Calcular el lunes de la semana pasada (calWeekOffset=-1 al momento de confirmar)
+  const now = new Date();
+  const dow = now.getDay();
+  const diffToMon = (dow === 0 ? -6 : 1 - dow);
+  const lunPasado = new Date(now);
+  lunPasado.setDate(now.getDate() + diffToMon - 7);
+  const lunISO = lunPasado.toISOString().slice(0, 10);
+  // Guardar snapshot si no existe ya para esa semana
+  if(!HISTORIAL_SEMANAS.find(h=>h.lunes===lunISO)){
+    HISTORIAL_SEMANAS.push({ lunes: lunISO, turnos: JSON.parse(JSON.stringify(TURNOS)) });
+    persist();
+  }
+  // Marcar en localStorage que esta semana ya fue confirmada (para no mostrar el sheet al recargar)
+  try { localStorage.setItem('afys_semana_confirmada', lunISO); } catch(e){}
   const toast = document.createElement('div');
   toast.className = 'cal-toast';
   toast.id = 'calToast';
@@ -5434,7 +5454,13 @@ function calInitSwipe(){
 function calCheckSheet(){
   if(!isDueno()||calSheetShown||calWeekOffset!==0) return;
   const now=new Date(); const dow=now.getDay(); const h=now.getHours();
-  if((dow===6&&h>=13)||dow===0) calMostrarSheet();
+  if(!((dow===6&&h>=13)||dow===0)) return;
+  // No mostrar si ya se confirmó la semana pasada (persiste entre recargas)
+  const diffToMon = (dow===0?-6:1-dow);
+  const lunPasado = new Date(now); lunPasado.setDate(now.getDate()+diffToMon-7);
+  const lunISO = lunPasado.toISOString().slice(0,10);
+  try { if(localStorage.getItem('afys_semana_confirmada')===lunISO) return; } catch(e){}
+  calMostrarSheet();
 }
 function saveGymHour(dia,idx,campo,val){ GYM_HOURS[dia][idx][campo]=val; persist(); }
 function addGymTramo(dia){ GYM_HOURS[dia].push({desde:'09:00',hasta:'18:00'}); persist(); renderStaff(); }
@@ -10814,6 +10840,10 @@ function socioCuenta(){
     if(typeof remote.socioSeq==='number' && remote.socioSeq > socioSeq) socioSeq = remote.socioSeq;
     if(typeof remote.eliteSeq==='number' && remote.eliteSeq > eliteSeq) eliteSeq = remote.eliteSeq;
     mergeEliteRemote(remote.ELITE_DEPORTISTAS, remote.deletedEliteIds);
+    if(Array.isArray(remote.HISTORIAL_SEMANAS)){
+      const lk = new Set(HISTORIAL_SEMANAS.map(h=>h.lunes));
+      remote.HISTORIAL_SEMANAS.forEach(h=>{ if(h.lunes && !lk.has(h.lunes)){ HISTORIAL_SEMANAS.push(h); lk.add(h.lunes); } });
+    }
     recalcEstados({notify:false}); // _merging removed: allows persist() when es status changes
   }
 
