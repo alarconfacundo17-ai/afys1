@@ -3179,7 +3179,7 @@ function socioRowHTML(s, idx){
   return `
     <tr style="${s.activo===false?'opacity:.55;':''}">
       <td>${esc(s.n)}</td>
-      ${showPay?`<td>${s.cortesia?'<span class="badge b-purple">Cortesía</span>':payBadge(s.es)}</td><td>${s.cortesia?'—':fmtFechaCorta(s.vence)}</td>`:''}
+      ${showPay?`<td>${s.cortesia?'<span class="badge b-purple">Cortesía</span>':`<button onclick="openHistorialPagosSocioModal(${idx})" style="background:none;border:none;padding:0;cursor:pointer;" title="Ver historial de pagos">${payBadge(s.es)}</button>`}</td><td>${s.cortesia?'—':fmtFechaCorta(s.vence)}</td>`:''}
       <td>${rutinasBadgeHTML(s,idx)}</td>
       <td style="font-variant-numeric:tabular-nums;">${(isSuperOwner()||hasPerm('verPagos'))?`<button onclick="openClasesPreviasModal(${idx},true)" style="background:none;border:none;padding:0;cursor:pointer;font-variant-numeric:tabular-nums;font-size:inherit;color:var(--primary);font-weight:600;text-decoration:underline dotted;text-underline-offset:3px;" title="Ver/editar clases previas">${totalClasesSocio(s)}</button>`:totalClasesSocio(s)}</td>
       <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s.activo===false?'var(--red)':'var(--green)'};" title="${s.activo===false?'Inactivo':'Activo'}"></span></td>
@@ -4370,6 +4370,44 @@ function actualizarInfoVencePago(mp){
   const el = $('#pg_vence_info'); if(!el) return;
   const v = venceDesdeMp(mp);
   if(v) el.textContent = `Vence el ${v.slice(8,10)}/${v.slice(5,7)}/${v.slice(0,4)} — a partir del día 10 se marca como vencido`;
+}
+function openHistorialPagosSocioModal(idx){
+  const s = SOCIOS[idx];
+  if(!s) return;
+  const canEdit = hasPerm('cargarPagos')||isSuperOwner();
+  const pagos = PAGOS.filter(p=>pagoBelongsTo(p,s)).sort((a,b)=>(b.f||'').localeCompare(a.f||''));
+  const anioActual = new Date().getFullYear();
+  const pagosAnio = pagos.filter(p=>p.f && p.f.startsWith(anioActual));
+  const pagosAnt  = pagos.filter(p=>!p.f || !p.f.startsWith(anioActual));
+  const fila = p => `<div class="day-row" style="align-items:center;">
+    <div>
+      <b style="font-size:14px;">${mesPagoLabel(p.mp)}</b>
+      <div style="font-size:12px;color:var(--text2);">${p.f||'-'} · ${p.med||'Efectivo'}</div>
+    </div>
+    <div style="text-align:right;display:flex;align-items:center;gap:8px;">
+      <span style="font-weight:700;">${esc(p.m)}</span>
+      ${canEdit?`<button onclick="closeModal();openPagoModal(0,${PAGOS.indexOf(p)})" style="background:none;border:none;padding:2px 4px;cursor:pointer;color:var(--text2);" title="Editar"><i class="ti ti-edit" style="font-size:15px;"></i></button>`:''}
+    </div>
+  </div>`;
+  openModal(`
+    <div class="modal-head"><h3>Pagos — ${esc(s.n)}</h3><button onclick="closeModal()">✕</button></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      ${payBadge(s.es)}
+      <span style="font-size:13px;color:var(--text2);">${s.vence?'Vence: '+fmtFechaCorta(s.vence):''}</span>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <h3 style="margin-bottom:10px;">${anioActual}</h3>
+      ${pagosAnio.length ? pagosAnio.map(fila).join('') : emptyState('ti-cash-off','Sin pagos registrados este año')}
+    </div>
+    ${pagosAnt.length ? `<div class="card">
+      <h3 style="margin-bottom:10px;">Anteriores</h3>
+      ${pagosAnt.map(fila).join('')}
+    </div>` : ''}
+    <div class="modal-actions">
+      ${canEdit?`<button class="btn btn-primary" style="font-size:15px;padding:12px 20px;" onclick="closeModal();openPagoModal(${idx})"><i class="ti ti-cash"></i> Registrar pago</button>`:''}
+      <button class="btn btn-outline" style="font-size:15px;padding:12px 20px;" onclick="closeModal()">Cerrar</button>
+    </div>
+  `);
 }
 function openPagoModal(idx, payIdx){
   editPagoIdx = (typeof payIdx==='number') ? payIdx : null;
