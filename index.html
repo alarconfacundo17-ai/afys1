@@ -5392,7 +5392,8 @@ function calVerYGuardar(){
   const profes = STAFF.filter(s=>s.role==='profesor'||s.role==='admin');
   const todosP = [...profes,...DUENOS];
   const filas = todosP.map(p=>{
-    const turnos = TURNOS.filter(t=>t.staffId===p.id);
+    const _diasOrd = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+    const turnos = TURNOS.filter(t=>t.staffId===p.id).slice().sort((a,b)=>{ const da=_diasOrd.indexOf(a.dia); const db=_diasOrd.indexOf(b.dia); return da!==db ? da-db : (a.desde||'').localeCompare(b.desde||''); });
     const hs = turnos.reduce((a,t)=>a+turnoHoras(t),0);
     const detalle = turnos.map(t=>`<div style="font-size:11.5px;color:var(--text2);padding:3px 0 3px 14px;">• ${t.dia}: ${t.desde}–${t.hasta}${t.clase?' ('+esc(t.clase)+')':''}</div>`).join('');
     return `<div style="margin-bottom:12px;"><div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${staffColor(p.id)};flex-shrink:0;"></span><span style="font-size:14px;font-weight:700;">${esc(p.n)}</span><span style="margin-left:auto;font-weight:800;color:var(--primary);">${hs.toFixed(1)} hs</span></div>${detalle||'<div style="font-size:11.5px;color:var(--text2);padding-left:14px;">Sin turnos cargados</div>'}</div>`;
